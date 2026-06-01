@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Operación Corazón</title>
+<style>
+body{font-family:Arial,sans-serif;background:#111827;color:white;text-align:center;margin:0;padding:10px;box-sizing:border-box}
+.screen{display:none;padding:20px;min-height:100vh;justify-content:center;align-items:center;flex-direction:column;box-sizing:border-box}
+.active{display:flex}
+.card{background:#1f2937;padding:25px 20px;border-radius:20px;width:100%;max-width:500px;box-sizing:border-box;box-shadow: 0 10px 25px rgba(0,0,0,0.3)}
+h1{font-size:1.8rem;margin-bottom:10px}
+h2{font-size:1.3rem;font-weight:normal;margin-bottom:15px}
+p{font-size:1.1rem;line-height:1.4}
+button{width:100%;padding:16px 20px;margin:10px 0;border:none;border-radius:12px;cursor:pointer;background:#ec4899;color:white;font-size:1.05rem;font-weight:bold;transition:background 0.2s;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+button:active{background:#db2777}
+.progress{width:100%;height:15px;background:#333;border-radius:20px;margin:0, auto, 20px, auto}
+.bar{height:100%;background:#ec4899;border-radius:20px;width:0%;transition:width 0.3s ease}
+</style>
+</head>
+<body>
+
+<audio id="music" loop>
+<source src="Los Kjarkas - Vivir Junto Ti ( Letra ).mp3" type="audio/mpeg">
+</audio>
+
+<div id="s0" class="screen active">
+<div class="card">
+<h1>🎮 OPERACIÓN CORAZÓN</h1>
+<h2>Evelyn Vanessa Cadena Moreno</h2>
+<p>Completa los 15 niveles desde tu celular para descubrir un secreto.</p>
+<button onclick="startGame()">▶ Iniciar misión</button>
+</div>
+</div>
+
+<div id="game" class="screen">
+<div class="card">
+<div class="progress"><div id="bar" class="bar"></div></div>
+<h2 id="title"></h2>
+<p id="question"></p>
+<div id="answers"></div>
+</div>
+</div>
+
+<div id="final" class="screen">
+<div class="card">
+<h1>❤️ MENSAJE DESBLOQUEADO ❤️</h1>
+<p style="text-align:justify; margin-bottom:20px;">
+Evelyn, desde que llegaste a mi vida te convertiste en alguien muy importante para mí.
+Esta misión fue creada para decirte algo que llevo tiempo sintiendo.
+</p>
+<h2 style="font-weight:bold; color:#f472b6;">Carlos Antonio Chaves Benavides desea iniciar una nueva aventura contigo.</h2>
+<h1 style="font-size:1.6rem; margin:25px 0;">💖 ¿QUIERES SER MI NOVIA? 💖</h1>
+<button onclick="yes()" style="background:#22c55e;">❤️ SÍ, QUIERO ❤️</button>
+<button onclick="alert('🤗 Entonces primero dame un abrazo')" style="background:#3b82f6;">🤗 NECESITO UN ABRAZO</button>
+</div>
+</div>
+
+<script>
+const levels=[
+{t:"Nivel 1: Identidad",q:"¿Quién es la persona más especial que está jugando esta misión?",a:["Evelyn Vanessa Cadena Moreno","Una agente secreta","Batman"],c:0},
+{t:"Nivel 2: Mensajes",q:"¿Qué suele pasar cuando Carlos recibe un mensaje tuyo?",a:["Ignora el celular","Sonríe sin darse cuenta","Lo apaga"],c:1},
+{t:"Nivel 3: Compatibilidad",q:"¿Qué disfruta más Carlos?",a:["Hablar contigo","Compartir tiempo contigo","Conocerte más","Todas las anteriores"],c:3},
+{t:"Nivel 4: Código",q:"¿Cuál es la frase correcta?",a:["TÚ ME GUSTAS MUCHO","MUCHO TÚ GUSTAS ME","ME MUCHO TÚ GUSTAS"],c:0},
+{t:"Nivel 5: Secreto",q:"Después de analizar sonrisas, recuerdos y momentos especiales, ¿qué nombre encontró el sistema?",a:["Evelyn Vanessa Cadena Moreno","Ninguno","Desconocido"],c:0},
+{t:"Nivel 6: El Tiempo",q:"¿Cómo se siente el tiempo para Carlos cuando está hablando contigo?",a:["Pasa volando y muy rápido","Es eterno y aburrido","No le presta atención"],c:0},
+{t:"Nivel 7: Pensamientos",q:"¿En quién piensa Carlos en un momento aleatorio del día?",a:["En el trabajo","En Evelyn, obviamente","En qué va a almorzar"],c:1},
+{t:"Nivel 8: El Detalle",q:"¿Qué es lo que hace que un día cualquiera se vuelva excelente para Carlos?",a:["Ganar la lotería","Recibir un saludo tuyo o pasar tiempo contigo","Que no llueva"],c:1},
+{t:"Nivel 9: Miradas",q:"Si Carlos te mira mucho, ¿qué significa?",a:["Que está distraído","Que le encanta todo de ti","Que tienes algo en la cara"],c:1},
+{t:"Nivel 10: Destino",q:"¿Qué opina el sistema sobre haber coincidido en esta vida?",a:["Fue una hermosa casualidad","Fue un error de cálculo","Pasó porque sí"],c:0},
+{t:"Nivel 11: Detalles Únicos",q:"¿Qué es lo que a Carlos le parece más tierno y lindo de ti?",a:["Tu sonrisa y tu forma de ser","Tu tono de voz al saludar","Todo lo anterior y mucho más"],c:2},
+{t:"Nivel 12: Recuerdos",q:"¿Qué pasa con los momentos especiales que han compartido hasta ahora?",a:["Carlos los guarda muy bien en su corazón","Ya se le olvidaron","Están guardados en una libreta vieja"],c:0},
+{t:"Nivel 13: El Futuro",q:"¿Cómo se imagina Carlos los próximos meses?",a:["Compartiendo más momentos bonitos a tu lado","Viajando solo al espacio","Encerrado jugando videojuegos"],c:0},
+{t:"Nivel 14: Confesión",q:"¿Qué tanto espacio ocupas en los pensamientos de Carlos últimamente?",a:["Un 5%","El 100% de los días","Solo un ratito en las noches"],c:1},
+{t:"Nivel 15: La Clave Final",q:"Para desbloquear el gran secreto, confirma: ¿Estás lista para lo que viene?",a:["No, me da nervios","¡Sí, totalmente lista!","Prefiero reiniciar el juego"],c:1}
+];
+let current=0;
+
+function startGame(){
+ document.getElementById('s0').classList.remove('active');
+ document.getElementById('game').classList.add('active');
+ const m=document.getElementById('music');
+ m.volume=0.3;
+ m.play().catch(()=>{});
+ showLevel();
+}
+
+function showLevel(){
+ let l=levels[current];
+ document.getElementById('bar').style.width=((current / levels.length) * 100)+'%';
+ document.getElementById('title').innerText=l.t;
+ document.getElementById('question').innerText=l.q;
+ let html="";
+ l.a.forEach((x,i)=>{
+  html+=`<button onclick="answer(${i})">${x}</button>`;
+ });
+ document.getElementById('answers').innerHTML=html;
+}
+
+function answer(i){
+ if(i===levels[current].c){
+   current++;
+   if(current>=levels.length){
+      document.getElementById('game').classList.remove('active');
+      document.getElementById('final').classList.add('active');
+   } else showLevel();
+ } else {
+   alert('❌ Intenta nuevamente');
+ }
+}
+
+function yes(){
+ document.body.innerHTML=`<div style="display:flex;height:100vh;justify-content:center;align-items:center;flex-direction:column;color:white;background:#111827;padding:20px;text-align:center;box-sizing:border-box">
+   <h1 style="font-size:2.2rem; color:#ec4899;">🎉 FELICIDADES 🎉</h1>
+   <h2 style="font-size:1.5rem; margin:20px 0;">❤️ Noviazgo v1.0 Instalado ❤️</h2>
+   <h3 style="font-size:1.2rem; font-weight:normal;">Carlos Antonio Chaves Benavides ❤️ Evelyn Vanessa Cadena Moreno</h3>
+ </div>`;
+}
+</script>
+</body>
+</html>
